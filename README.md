@@ -2,6 +2,8 @@
 
 [![CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](LICENSE)
 
+**中文** | [English](.github/README.md)
+
 一个76x26cm火车模型沙盘的解决方案
 
 ![邢台站实景](图片和附件/tracks.jpg)
@@ -10,7 +12,10 @@
 
 ## 开发流程
 
-从选址、建模、电路设计到组装的完整过程，见 [可嵌入书柜的数字化车站沙盘的开发流程](可嵌入书柜的数字化车站沙盘的开发流程.md)。
+从选址、建模、电路设计到组装的完整过程：
+
+- 中文：[可嵌入书柜的数字化车站沙盘的开发流程](可嵌入书柜的数字化车站沙盘的开发流程.md)
+- English: [Building a Digital Railway Station Layout That Fits in a Bookcase](development-process-en.md)
 
 ## 许可证
 
