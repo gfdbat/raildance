@@ -1,0 +1,7 @@
+# 依赖组件：第一次编译时 ESP-IDF 组件管理器会自动下载
+dependencies:
+  idf: ">=5.3"
+  espressif/mdns: "^1.4.0"          # 局域网名字 http://xingtai.local
+  u8g2:                             # OLED 图形库（含 GB2312 中文点阵字库）
+    git: https://github.com/olikraus/u8g2.git
+    version: "2.36.9"               # 固定版本（git 标签），保证每次编译一致

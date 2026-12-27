@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="邢台站">
+<meta name="theme-color" content="#0b1f3a">
+<title>邢台站沙盘</title>
+<style>
+:root{--bg:#f2f3f7;--card:#fff;--ink:#1c1c1e;--sub:#8a8a8e;--line:#e5e5ea;--blue:#0a63d6;--red:#e53935;--green:#1fa45a;--amber:#f0a020}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--sub:#8e8e93;--line:#2c2c2e;--blue:#3d8bff}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"PingFang SC",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:baseline;justify-content:space-between;padding:18px 2px 8px}
+h1{font-size:26px;margin:0}
+#net{font-size:12px;color:var(--sub);text-align:right}
+h2{font-size:13px;font-weight:600;color:var(--sub);margin:22px 4px 8px;text-transform:uppercase}
+.card{background:var(--card);border-radius:14px;padding:14px 16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.row+.row{border-top:1px solid var(--line)}
+.sub{color:var(--sub);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--amber);height:32px}
+.sw{position:relative;width:51px;height:31px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:31px;transition:.2s}
+.sw span:before{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0003;transition:.2s}
+.sw input:checked+span{background:var(--green)}
+.sw input:checked+span:before{transform:translateX(20px)}
+.seg{display:flex;gap:6px}
+.seg button{border:0;border-radius:9px;padding:8px 10px;font-size:14px;background:var(--line);color:var(--ink);min-width:44px}
+.seg button.on[data-m=red]{background:var(--red);color:#fff}
+.seg button.on[data-m=green]{background:var(--green);color:#fff}
+.seg button.on[data-m=off]{background:#636366;color:#fff}
+.lamp{width:14px;height:14px;border-radius:50%;background:#555;display:inline-block;margin-right:8px;vertical-align:-2px}
+.lamp.red{background:var(--red);box-shadow:0 0 8px var(--red)}.lamp.green{background:var(--green);box-shadow:0 0 8px var(--green)}
+.oled{background:#000;color:#7fd3ff;border-radius:6px;font:600 15px/1.3 "PingFang SC",monospace;padding:6px 8px;width:118px;text-align:center;overflow:hidden;white-space:nowrap;flex:none}
+.txt{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.txt input,.txt select,.wifi input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:16px}
+.txt select{width:auto;flex:none}.txt select[hidden]{display:none}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-size:15px;background:var(--blue);color:#fff;font-weight:600}
+.btn.ghost{background:var(--line);color:var(--ink)}
+.oled .t{font-size:11px}
+.btn.sm{white-space:nowrap;flex:none;padding:6px 10px;font-size:13px}
+.wifi{display:flex;flex-direction:column;gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+#toast.show{opacity:1}
+</style></head><body>
+<header><h1>邢台站</h1><div id="net">连接中…</div></header>
+
+<h2>照明</h2>
+<div class="card">
+  <div class="row"><div>路灯 · 雨棚顶灯 · 站名牌</div><label class="sw"><input type="checkbox" id="lightOn"><span></span></label></div>
+  <div class="row"><input type="range" id="bright" min="0" max="100" step="1"><span class="sub" id="brightV" style="width:44px;text-align:right"></span></div>
+</div>
+
+<h2>自动演示</h2>
+<div class="card">
+  <div class="row"><div>按时刻表自动切换<div class="sub">有车时显示车次；发车时亮绿灯，其余时间红灯</div></div><label class="sw"><input type="checkbox" id="demo"><span></span></label></div>
+</div>
+
+<h2>发车指示灯</h2>
+<div class="card" id="inds"></div>
+<div class="card" style="margin-top:8px"><div class="row"><span class="sub" style="flex:none">指示灯亮度</span><input type="range" id="indB" min="5" max="100" step="1"><span class="sub" id="indBV" style="width:44px;text-align:right"></span></div></div>
+
+<h2>站台显示屏</h2>
+<div class="card" id="oleds"></div>
+<div class="card" style="margin-top:8px"><div class="row"><span class="sub" style="flex:none">屏幕亮度</span><input type="range" id="contrast" min="0" max="255" step="1"></div></div>
+
+<h2>Wi-Fi</h2>
+<div class="card wifi">
+  <div class="sub" id="wifiInfo"></div>
+  <input id="ssid" placeholder="家里 Wi-Fi 名称" autocapitalize="off" autocorrect="off">
+  <input id="pass" placeholder="密码" type="password">
+  <div class="row" style="border:0"><button class="btn ghost" id="forget">只用热点</button><button class="btn" id="saveWifi">保存并重启</button></div>
+</div>
+
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+// 一站台：下行往南，单数车次，车只在西侧；二/三站台：上行往北，双数车次
+const PLAT=[{no:"K101",to:"广州",odd:1,way:"下行（往南）"},{no:"K108",to:"北京西",odd:0,way:"上行（往北）"}];
+const MODES=[["off","灭"],["red","红"],["green","发车"]];
+let S=null,busy=0;
+const dirty={};   // 屏号 → 有没发送的改动（刷新状态时不覆盖）
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1600)}
+async function api(path,params){
+  busy++;
+  try{
+    const q=new URLSearchParams(params||{}).toString();
+    const r=await fetch(path+(q?"?"+q:""));
+    if(!r.ok)throw new Error(await r.text());
+    const j=await r.json();render(j);return j;
+  }catch(e){toast("失败："+e.message)}finally{busy--}
+}
+function lampCls(m){return "lamp "+(m.startsWith("red")?"red":m.startsWith("green")?"green":"")}
+const CHK={ok:'<span style="color:var(--green)">● 正常</span>',no_ack:'<span style="color:var(--red)">● 无应答：查供电/接线/排线方向</span>',sda_low:'<span style="color:var(--red)">● SDA 被拉低：短路或接错</span>',scl_low:'<span style="color:var(--red)">● SCL 被拉低：短路或接错</span>'};
+function buildStatic(j){
+  $("#inds").innerHTML=j.ind.map((d,i)=>`<div class="row"><div><span class="${lampCls(d.mode)}" id="lamp${i}"></span>DS${i+1} ${d.name}</div><div class="seg" id="seg${i}">${MODES.map(([m,t])=>`<button data-i="${i}" data-m="${m}">${t}</button>`).join("")}</div></div>`).join("");
+  $("#oleds").innerHTML=j.oled.map((d,i)=>`<div class="row" style="padding:8px 0"><div class="oled" id="pv${i}"></div><div class="txt"><div class="row" style="min-height:0"><div class="sub">${d.name} ${CHK[d.chk]||""}</div><button class="btn ghost sm" id="sb${i}">待机</button></div><div style="display:flex;gap:6px"><input id="no${i}" maxlength="5" placeholder="${PLAT[i].no}" autocapitalize="characters" autocorrect="off"><input id="dep${i}" type="time"></div><div style="display:flex;gap:6px"><input id="to${i}" maxlength="10" placeholder="终点站，如 ${PLAT[i].to}"><select id="west${i}" ${i?"":"hidden"}><option value="0">二站台</option><option value="1">三站台</option></select></div></div></div>`).join("")+
+    `<div class="row" style="justify-content:flex-end"><button class="btn" id="sendOled">更新屏幕</button></div>`;
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>api("/api/ind",{i:b.dataset.i,m:b.dataset.m}));
+  j.oled.forEach((d,i)=>{$("#no"+i).oninput=$("#dep"+i).oninput=$("#to"+i).oninput=$("#west"+i).oninput=()=>{dirty[i]=1;preview(i)};$("#sb"+i).onclick=async()=>{if(await sendTrain(i,{no:"",dep:"",to:"",west:$("#west"+i).value}))toast(d.name+"已切到待机")}});
+  $("#sendOled").onclick=async()=>{
+    const list=j.oled.map((_,i)=>i).filter(i=>dirty[i]);   // 只发改过的屏
+    if(!list.length)return toast("没有改动");
+    for(const i of list){
+      const t=train(i),name=j.oled[i].name;
+      if(t.no||t.to){
+        if(!/^[GDCSZTKLY]?\d{1,4}$/.test(t.no))return toast(name+"：车次格式如 "+PLAT[i].no);
+        if(t.no.slice(-1)%2!=PLAT[i].odd)return toast(name+"："+PLAT[i].way+"用"+(PLAT[i].odd?"单":"双")+"数车次");
+        if(!t.dep)return toast(name+"：请选开车时间");
+        if(!t.to)return toast(name+"：请填终点站");
+      }
+      if(!await sendTrain(i,t))return;
+    }
+    toast("屏幕已更新")};
+}
+const train=i=>({no:$("#no"+i).value.trim().toUpperCase(),dep:$("#dep"+i).value,to:$("#to"+i).value.trim(),west:$("#west"+i).value});
+async function sendTrain(i,t){
+  dirty[i]=1;
+  const j=await api("/api/oled",{i,...t});
+  if(!j)return false;   // 失败：保留输入，api() 已提示
+  dirty[i]=0;render(j);return true;
+}
+const esc=t=>t.replace(/[<&]/g,c=>c=="<"?"&lt;":"&amp;");
+function preview(i){
+  const t=train(i);
+  $("#pv"+i).innerHTML=`<div class="t">`+(!t.no&&!t.to?`${S.standbyText}<br>${S.time||"---------- --:--"}`:`${t.west==1?"←":"→"} ${esc(t.no)} ${t.dep||"--:--"}开<br>开往 ${esc(t.to)}`)+"</div>";
+}
+function render(j){
+  if(!S)buildStatic(j);
+  S=j;
+  $("#lightOn").checked=j.light.on;
+  if(document.activeElement!==$("#bright")){$("#bright").value=j.light.brightness}
+  $("#brightV").textContent=$("#bright").value+"%";
+  $("#demo").checked=j.demo;
+  if(document.activeElement!==$("#contrast"))$("#contrast").value=j.contrast;
+  if(document.activeElement!==$("#indB"))$("#indB").value=j.indBrightness;
+  $("#indBV").textContent=$("#indB").value+"%";
+  j.ind.forEach((d,i)=>{$("#lamp"+i).className=lampCls(d.mode);document.querySelectorAll(`#seg${i} button`).forEach(b=>b.classList.toggle("on",b.dataset.m===d.mode))});
+  j.oled.forEach((d,i)=>{
+    const f=[$("#no"+i),$("#dep"+i),$("#to"+i),$("#west"+i)];
+    if(!dirty[i]&&!f.includes(document.activeElement))[d.no,d.dep,d.to,d.west?1:0].forEach((v,k)=>f[k].value=v);
+    preview(i)});
+  const w=j.wifi;
+  $("#net").innerHTML=w.mode==="ap"?`热点模式<br>${w.ip}`:`${w.ssid}<br>${w.ip}`;
+  $("#wifiInfo").textContent=w.mode==="ap"?`当前：自建热点「${w.ssid}」。填写家里 Wi-Fi 后，可在同一网络用 http://xingtai.local 访问。`:`当前已连接「${w.ssid}」，信号 ${w.rssi} dBm。`;
+}
+let tb;
+$("#bright").oninput=e=>{$("#brightV").textContent=e.target.value+"%";clearTimeout(tb);tb=setTimeout(()=>api("/api/light",{b:e.target.value}),120)};
+$("#lightOn").onchange=e=>api("/api/light",{on:e.target.checked?1:0});
+$("#demo").onchange=e=>api("/api/demo",{on:e.target.checked?1:0});
+let ti;$("#indB").oninput=e=>{$("#indBV").textContent=e.target.value+"%";clearTimeout(ti);ti=setTimeout(()=>api("/api/ind",{b:e.target.value}),120)};
+let tc;$("#contrast").oninput=e=>{clearTimeout(tc);tc=setTimeout(()=>api("/api/oled",{c:e.target.value}),150)};
+async function setWifi(ssid,pass){
+  if(!confirm(ssid?`连接「${ssid}」并重启？`:"清除家里 Wi-Fi，只用热点？"))return;
+  try{await fetch("/api/wifi?"+new URLSearchParams({ssid,pass}));toast("已保存，板子重启中…")}catch(e){toast("失败")}
+}
+$("#saveWifi").onclick=()=>{const s=$("#ssid").value.trim();if(!s)return toast("请填写 Wi-Fi 名称");setWifi(s,$("#pass").value)};
+$("#forget").onclick=()=>setWifi("","");
+// 用手机时间给板子校时（板子已用 NTP 校准时会忽略）；板子重启后时间丢失，会自动再校一次
+const syncTime=()=>api("/api/time",{t:Math.round(Date.now()/1000)});
+syncTime();
+setInterval(()=>{if(!busy&&!document.hidden)S&&S.time?api("/api/state"):syncTime()},2000);
+</script></body></html>
