@@ -8,7 +8,7 @@ This is a record of how I built my layout, and the approach can be extended to m
 
 The build is divided into two main parts: the electronics and the model. The process is for reference only and does not represent the final result.
 
-The consumables bought for this project cost less than CNY 500 in total. Counting only what was actually used, the cost was about CNY 300.
+The consumables bought for this project cost less than CNY 500 in total. Counting only what was actually used, the cost was about CNY 300. Tools for building the model and the electronics are not included.
 
 > Labels inside the figures are in Chinese. Product brands and Taobao shop names are given in pinyin with the original Chinese name, so that you can search for them.
 
