@@ -26,7 +26,11 @@ I chose an area of about 50 × 120 m at the north end of Xingtai Station, for th
 
 ![Satellite view of the site](图片和附件/image%2019.png)
 
+*Image source: Google Maps*
+
 ![Station track table](图片和附件/image%2022.png)
+
+*Image source: Wikipedia*
 
 ## A.2 CAD Modeling
 
