@@ -1,10 +1,8 @@
-# raildance
+# Raildance: A Hardware and Software Solution for a 76 × 26 cm Smart Model Train Layout That Fits in a Bookcase
 
 [![CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](../LICENSE)
 
 **English** | [中文](../README.md)
-
-A solution for a 76 × 26 cm model train layout
 
 ![Xingtai Station](../图片和附件/tracks.jpg)
 
@@ -16,6 +14,10 @@ The complete process, from choosing the site, modeling and circuit design to fin
 
 - English: [Building a Digital Railway Station Layout That Fits in a Bookcase](../development-process-en.md)
 - 中文：[可嵌入书柜的数字化车站沙盘的开发流程](../可嵌入书柜的数字化车站沙盘的开发流程.md)
+
+## Contributing
+
+Issues and pull requests are welcome! Whether you've found a problem, have an idea for improvement, or want to share your own layout and building experience, I'd love to hear from you.
 
 ## License
 
